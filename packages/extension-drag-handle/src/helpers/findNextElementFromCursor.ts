@@ -15,7 +15,7 @@ export const findElementNextToCoords = (options: FindElementNextToCoords) => {
     top: y - bandHeight,
     bottom: y + bandHeight,
     left: direction === 'right' ? x : 0,
-    right: direction === 'right' ? window.innerWidth - x : x,
+    right: direction === 'right' ? window.innerWidth : x,
   }
 
   const root = editor.view.dom as HTMLElement

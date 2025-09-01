@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tiptap injectCSS Test</title>
+    <script src="https://unpkg.com/@tiptap/core@3.0.7/dist/index.umd.js"></script>
+    <script src="https://unpkg.com/@tiptap/starter-kit@3.0.7/dist/index.umd.js"></script>
+    <script src="https://unpkg.com/@tiptap/pm@3.0.7/dist/index.umd.js"></script>
+</head>
+<body>
+    <div id="editor"></div>
+    
+    <script>
+        // Monitor DOM changes to see when styles are added/removed
+        const observer = new MutationObserver((mutations) => {
+            mutations.forEach((mutation) => {
+                if (mutation.type === 'childList') {
+                    mutation.addedNodes.forEach((node) => {
+                        if (node.nodeType === Node.ELEMENT_NODE && node.tagName === 'STYLE') {
+                            console.log('Style element added:', node);
+                            if (node.hasAttribute('data-tiptap-style')) {
+                                console.log('Tiptap style element added with content:', node.innerHTML);
+                            }
+                        }
+                    });
+                    
+                    mutation.removedNodes.forEach((node) => {
+                        if (node.nodeType === Node.ELEMENT_NODE && node.tagName === 'STYLE') {
+                            console.log('Style element removed:', node);
+                            if (node.hasAttribute('data-tiptap-style')) {
+                                console.log('Tiptap style element removed with content:', node.innerHTML);
+                            }
+                        }
+                    });
+                }
+            });
+        });
+        
+        observer.observe(document.head, {
+            childList: true,
+            subtree: true
+        });
+        
+        // Create editor with injectCSS: true
+        const editor = new window.tiptap.Editor({
+            element: document.getElementById('editor'),
+            extensions: [window.tiptap.StarterKit],
+            content: '<p>Hello World!</p>',
+            injectCSS: true,
+        });
+        
+        console.log('Editor created');
+        
+        // Check for style elements after a delay
+        setTimeout(() => {
+            const tiptapStyles = document.querySelectorAll('style[data-tiptap-style]');
+            console.log('Tiptap style elements found after 1s:', tiptapStyles.length);
+            tiptapStyles.forEach((style, index) => {
+                console.log(`Style ${index}:`, style.innerHTML);
+            });
+        }, 1000);
+        
+        // Check again after 5 seconds
+        setTimeout(() => {
+            const tiptapStyles = document.querySelectorAll('style[data-tiptap-style]');
+            console.log('Tiptap style elements found after 5s:', tiptapStyles.length);
+            tiptapStyles.forEach((style, index) => {
+                console.log(`Style ${index}:`, style.innerHTML);
+            });
+        }, 5000);
+    </script>
+</body>
+</html>
